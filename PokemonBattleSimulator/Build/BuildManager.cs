@@ -9,6 +9,7 @@ internal static class BuildManager
 {
     private static readonly string _consolePrefix = "BuildManager> ";
     private static readonly IPrefixedConsole _console = new PrefixedConsole(_consolePrefix);
+    private static readonly PokemonTeamDirector _teamDirector = new PokemonTeamDirector();
 
     /// <summary>
     /// Creates a new Pokemon move based on user input and adds it to the user's move collection.
@@ -141,15 +142,7 @@ internal static class BuildManager
         var selectedPokemon = Prompts.PromptPokemonSelection(user);
         if (selectedPokemon == null) return;
 
-        var pokemonTeam = new PokemonTeamBuilder()
-            .WithName(teamName);
-
-        foreach (var pokemon in selectedPokemon)
-        {
-            pokemonTeam.AddPokemon(pokemon);
-        }
-
-        var builtTeam = pokemonTeam.Build();
+        var builtTeam = _teamDirector.BuildTeam(new PokemonTeamBuilder(), teamName, selectedPokemon);
 
         // Add team to the user
         user.AddPokemonTeam(builtTeam);
@@ -186,25 +179,15 @@ internal static class BuildManager
         bulbasaur.SetMove(1, vineWhip);
 
         // Create some default teams
-        var starterTeam = new PokemonTeamBuilder()
-            .WithName("Starter Team")
-            .AddPokemon(pikachu)
-            .AddPokemon(charmander)
-            .AddPokemon(bulbasaur)
-            .Build();
+        var starterTeam = _teamDirector.BuildTeam(
+            new PokemonTeamBuilder(),
+            "Starter Team",
+            new[] { pikachu, charmander, bulbasaur }
+        );
 
-        var bulbasaurTeamBuilder = new PokemonTeamBuilder().WithName("Bulbasaur Team");
-        for (int i = 0; i < PokemonTeam.MaxTeamSize; i++)
-        {
-            bulbasaurTeamBuilder.AddPokemon(bulbasaur);
-        }
-        var bulbasaurTeam = bulbasaurTeamBuilder.Build();
+        var bulbasaurTeam = _teamDirector.BuildRepeatedTeam(new PokemonTeamBuilder(), "Bulbasaur Team", bulbasaur);
 
-        var charmanderTeamBuilder = new PokemonTeamBuilder().WithName("Charmander Team");
-        for (int i = 0; i < PokemonTeam.MaxTeamSize; i++)        {
-            charmanderTeamBuilder.AddPokemon(charmander);
-        }
-        var charmanderTeam = charmanderTeamBuilder.Build();
+        var charmanderTeam = _teamDirector.BuildRepeatedTeam(new PokemonTeamBuilder(), "Charmander Team", charmander);
 
         user.AddPokemon(pikachu);
         user.AddPokemon(charmander);

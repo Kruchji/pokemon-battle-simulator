@@ -88,4 +88,29 @@ public class PokemonTeam_Tests
         Assert.Equal(originalTeam.PokemonList[1].Name, restoredTeam.PokemonList[1].Name);
     }
 
+    [Fact]
+    public void PokemonTeamDirector_BuildTeam_Succeeds()
+    {
+        var director = new PokemonTeamDirector();
+        var team = director.BuildTeam(new PokemonTeamBuilder(), "Directed Team", new[] { pikachu, bulbasaur });
+
+        Assert.Equal("Directed Team", team.Name);
+        Assert.Equal(pikachu, team.PokemonList[0]);
+        Assert.Equal(bulbasaur, team.PokemonList[1]);
+    }
+
+    [Fact]
+    public void PokemonTeamDirector_BuildRepeatedTeam_CyclesPattern()
+    {
+        var director = new PokemonTeamDirector();
+        var team = director.BuildRepeatedTeam(new PokemonTeamBuilder(), "Pattern Team", pikachu, bulbasaur);
+
+        Assert.Equal(PokemonTeam.MaxTeamSize, team.PokemonList.Count(p => p != null));
+        for (int i = 0; i < PokemonTeam.MaxTeamSize; i++)
+        {
+            var expected = i % 2 == 0 ? pikachu : bulbasaur;
+            Assert.Equal(expected, team.PokemonList[i]);
+        }
+    }
+
 }

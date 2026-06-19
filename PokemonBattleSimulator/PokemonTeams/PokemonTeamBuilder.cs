@@ -12,6 +12,17 @@ internal sealed class PokemonTeamBuilder
     private readonly List<Pokemon> _pokemon = new();
 
     /// <summary>
+    /// Clears builder state so the same builder instance can be reused safely.
+    /// </summary>
+    /// <returns>The current builder instance.</returns>
+    public PokemonTeamBuilder Reset()
+    {
+        _name = null;
+        _pokemon.Clear();
+        return this;
+    }
+
+    /// <summary>
     /// Sets the team name.
     /// </summary>
     /// <param name="name">Name of the team.</param>
@@ -21,7 +32,7 @@ internal sealed class PokemonTeamBuilder
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentNullException("Team name cannot be empty.", nameof(name));
+            throw new ArgumentException("Team name cannot be empty.", nameof(name));
         }
 
         _name = name;
