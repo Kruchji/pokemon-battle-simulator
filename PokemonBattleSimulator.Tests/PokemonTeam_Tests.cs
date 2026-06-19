@@ -1,5 +1,6 @@
 ﻿namespace PokemonBattleSimulator.Tests;
 
+using System.Text.Json;
 using PokemonBattleSimulator;
 
 public class PokemonTeam_Tests
@@ -53,6 +54,38 @@ public class PokemonTeam_Tests
         team.AddPokemon(1, bulbasaur); // Add a valid Pokemon first
         team.AddPokemon(1, null!); // Adding null at index 1 is allowed
         Assert.Null(team.PokemonList[1]); // Index 1 should be null
+    }
+
+    [Fact]
+    public void PokemonTeamBuilder_CreatesTeam()
+    {
+        var team = new PokemonTeamBuilder()
+            .WithName("Builder Team")
+            .AddPokemon(pikachu)
+            .AddPokemon(bulbasaur)
+            .Build();
+
+        Assert.Equal("Builder Team", team.Name);
+        Assert.Equal(pikachu, team.PokemonList[0]);
+        Assert.Equal(bulbasaur, team.PokemonList[1]);
+    }
+
+    [Fact]
+    public void PokemonTeam_SerializationRoundTrip_Succeeds()
+    {
+        var originalTeam = new PokemonTeamBuilder()
+            .WithName("Serializable Team")
+            .AddPokemon(pikachu)
+            .AddPokemon(bulbasaur)
+            .Build();
+
+        var json = JsonSerializer.Serialize(originalTeam);
+        var restoredTeam = JsonSerializer.Deserialize<PokemonTeam>(json);
+
+        Assert.NotNull(restoredTeam);
+        Assert.Equal(originalTeam.Name, restoredTeam!.Name);
+        Assert.Equal(originalTeam.PokemonList[0].Name, restoredTeam.PokemonList[0].Name);
+        Assert.Equal(originalTeam.PokemonList[1].Name, restoredTeam.PokemonList[1].Name);
     }
 
 }
